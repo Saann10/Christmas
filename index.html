@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; media-src 'self' https: blob:; img-src 'self' data: https:; connect-src 'self' https:;" />
+  <title>Merry Christmas! 🎄</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Playfair Display, Great Vibes, & JetBrains Mono untuk ASCII -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-maroon: #3a0d14;
+      --bg-maroon-light: #4a121b;
+      --bg-green: #143326;
+      --gold: #e8c574;
+      --gold-light: #f9e7b2;
+      --cream: #fbf4e4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #040605;
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .font-mono-ascii {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ==========================================
+       1. LOADING SCREEN (HTML5 CANVAS ASCII TREE)
+       ========================================== */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 42%, #070d0a 0%, #030504 68%, #010202 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    #loading-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #ascii-tree-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 2;
+    }
+
+    /* Tombol minimalis pojok kanan atas tanpa border tebal */
+    .intro-top-controls {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.5rem;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+    }
+
+    .intro-ctrl-btn {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-weight: 300;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid transparent;
+      padding: 0.25rem 0.15rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .intro-ctrl-btn:hover {
+      color: #ffffff;
+      border-bottom-color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Teks Serif Emas 'MERRY CHRISTMAS' di bawah garis progress */
+    #intro-cta-wrap {
+      position: fixed;
+      bottom: max(4.5vh, 24px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.85s ease;
+      cursor: pointer;
+      padding: 0.5rem 1.25rem;
+    }
+
+    #intro-cta-wrap.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .intro-merry-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.35rem, 3.8vw, 2.3rem);
+      letter-spacing: 0.22em;
+      color: #f6d37f;
+      text-shadow: 0 0 14px rgba(246, 211, 127, 0.6), 0 0 28px rgba(232, 197, 116, 0.3);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .intro-merry-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 0.45rem;
+      text-transform: uppercase;
+      animation: subtlePulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* ==========================================
+       2. HALAMAN UTAMA (MAROON, GREEN & GOLD)
+       ========================================== */
+    #main-content {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.022) 0px,
+          rgba(255, 255, 255, 0.022) 28px,
+          transparent 28px,
+          transparent 56px
+        ),
+        linear-gradient(180deg, #2b090e 0%, var(--bg-maroon) 25%, var(--bg-green) 62%, var(--bg-maroon-light) 100%);
+      min-height: 100vh;
+    }
+
+    #main-content.active {
+      display: block;
+      opacity: 1;
+    }
+
+    #main-snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Vinyl Spinning Animation */
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spin {
+      animation: spin 4.5s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    /* Vintage Paper Card */
+    .vintage-card {
+      background-color: var(--cream);
+      color: #3d1c1e;
+      border: 2px solid var(--gold);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 6px var(--cream), inset 0 0 0 8px rgba(180, 134, 58, 0.35);
+      border-radius: 1.5rem;
+    }
+
+    .glass-maroon {
+      background: rgba(58, 13, 20, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(232, 197, 116, 0.35);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Bola Salju Interaktif */
+    @keyframes shakeGlobe {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      20% { transform: rotate(-7deg) translateX(-6px); }
+      40% { transform: rotate(7deg) translateX(6px); }
+      60% { transform: rotate(-5deg) translateX(-4px); }
+      80% { transform: rotate(5deg) translateX(4px); }
+    }
+    .globe-shake {
+      animation: shakeGlobe 0.6s ease-in-out;
+    }
+
+    .globe-glass {
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.45) 0%, rgba(168, 213, 255, 0.18) 45%, rgba(12, 34, 61, 0.72) 100%);
+      box-shadow:
+        inset 0 0 28px rgba(255, 255, 255, 0.4),
+        inset -10px -15px 30px rgba(0, 20, 45, 0.65),
+        0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Lentera Harapan terbang */
+    .flying-lantern {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: transform 3.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 3.4s ease;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .lantern-glow {
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.78), 0 0 34px rgba(245, 158, 11, 0.42);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Audio latar (pastikan nama file di repo GitHub sama persis: jinglenatal.m4a) -->
+  <audio id="bgMusic" loop preload="metadata">
+    <source src="jinglenatal.m4a" type="audio/mp4" />
+  </audio>
+
+  <!-- ========================================================
+       1. HALAMAN PEMBUKA / LOADING SCREEN (CANVAS ASCII TREE)
+       ======================================================== -->
+  <section id="loading-screen">
+    <canvas id="ascii-tree-canvas"></canvas>
+
+    <!-- Tombol Minimalis Pojok Kanan Atas -->
+    <div class="intro-top-controls">
+      <button id="intro-music-btn" type="button" class="intro-ctrl-btn" onclick="toggleMusic()">
+        MUSIC: OFF
+      </button>
+      <button type="button" class="intro-ctrl-btn" onclick="openMainPage()">
+        ENTER
+      </button>
+    </div>
+
+    <!-- Teks Serif Emas MERRY CHRISTMAS (muncul setelah animasi selesai) -->
+    <div id="intro-cta-wrap" onclick="openMainPage()" role="button" tabindex="0" aria-label="Masuk ke halaman utama" onkeydown="if(event.key==='Enter'||event.key===' ')openMainPage()">
+      <h2 class="intro-merry-title">MERRY CHRISTMAS</h2>
+      <p class="intro-merry-sub">Ketuk di sini atau ENTER untuk membuka</p>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       2. HALAMAN UTAMA
+       ======================================================== -->
+  <div id="main-content">
+    <canvas id="main-snow-canvas"></canvas>
+
+    <!-- Garis Aksen Atas -->
+    <div class="w-full h-1.5 bg-gradient-to-r from-[#e8c574] via-[#b91c1c] via-[#15803d] to-[#e8c574] sticky top-0 z-30"></div>
+
+    <main class="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-8 pb-24 space-y-16">
+
+      <!-- =========================================
+           SECTION A: PEMUTAR MUSIK MINI (VINYL)
+           ========================================= -->
+      <section class="reveal text-center pt-2">
+        <p class="font-script text-4xl sm:text-5xl text-[var(--gold-light)] drop-shadow">
+          Song for you
+        </p>
+        <p class="text-xs sm:text-sm text-amber-100/80 mt-1 mb-5">
+          Biar suasana Natalnya makin hangat, putar musiknya dulu ya 🎵
+        </p>
+
+        <div class="glass-maroon rounded-2xl p-4 sm:p-5 flex items-center gap-4 max-w-md mx-auto">
+          <div id="vinyl-disc" class="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-full bg-gradient-to-tr from-[#140406] via-[#4a121b] to-[#111] border-2 border-[var(--gold)]/70 flex items-center justify-center shadow-xl vinyl-spin vinyl-paused">
+            <div class="w-11 h-11 rounded-full border border-white/10 flex items-center justify-center">
+              <div class="w-7 h-7 rounded-full bg-[var(--gold)] flex items-center justify-center">
+                <div class="w-2 h-2 rounded-full bg-[#3a0d14]"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-1 text-left">
+            <p class="text-[11px] uppercase tracking-widest text-[var(--gold)] font-semibold">Now Playing</p>
+            <h3 class="font-serif-title text-base sm:text-lg text-white leading-tight">
+              Christmas Song
+            </h3>
+            <p class="text-xs text-amber-100/70 mt-0.5">jinglenatal.m4a</p>
+
+            <div class="mt-2.5 flex items-center gap-2">
+              <button
+                id="music-toggle-btn"
+                type="button"
+                onclick="toggleMusic()"
+                class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[var(--gold)] to-amber-500 text-[#3a0d14] text-xs font-bold shadow hover:brightness-110 active:scale-95 transition flex items-center gap-1.5"
+              >
+                <span id="music-icon">▶</span>
+                <span id="music-label">Putar Musik</span>
+              </button>
+            </div>
+            <p id="music-status-note" class="text-[11px] text-amber-200/80 mt-1.5 hidden"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SECTION B: HEADER / HERO UCAPAN MERRY CHRISTMAS
+           ========================================= -->
+      <section class="reveal">
+        <div class="vintage-card p-6 sm:p-9 text-center relative overflow-hidden">
+          <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#3a0d14] text-[var(--gold-light)] text-xs font-semibold tracking-wider uppercase mb-4">
+            🎄 Merry Christmas 🎄
+          </div>
+
+          <!-- [EDIT NAMA TEMAN DI SINI] -->
+          <h1 class="font-script text-5xl sm:text-6xl text-[#6e1522] leading-none mb-2">
+            Hai, <span id="friend-name">Teman Baruku</span>!
+          </h1>
+
+          <!-- [EDIT PESAN PEMBUKA DI SINI] -->
+          <p class="text-sm sm:text-base text-[#4a2628] leading-relaxed max-w-md mx-auto mt-4">
+            Meskipun kita baru kenal beberapa hari, rasanya senang banget bisa kenal kamu di penghujung tahun ini.
+            Aku buatin halaman kecil yang sederhana ini khusus untuk mengucapkan Selamat Hari Natal buat kamu.
+            Semoga kamu menikmatinya pelan-pelan ya!
+          </p>
+
+          <p class="font-serif-title italic text-[#6e1522] font-semibold mt-4 text-sm sm:text-base">
+            Wishing you a warm, peaceful, and joyful Christmas ✨
+          </p>
+
+          <a
+            href="#snow-globe-section"
+            class="inline-block mt-6 px-6 py-2.5 rounded-full bg-[#143326] text-[var(--gold-light)] text-xs sm:text-sm font-semibold shadow-lg hover:bg-[#1c4735] active:scale-95 transition"
+          >
+            Lihat Kejutan Kecil ↓
+          </a>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SECTION C: KOCOK BOLA SALJU (SNOW GLOBE)
+           ========================================= -->
+      <section id="snow-globe-section" class="reveal scroll-mt-10">
+        <div class="text-center mb-5">
+          <p class="text-xs uppercase tracking-[0.2em] text-[var(--gold)] font-semibold">Interactive #1</p>
+          <h2 class="font-serif-title text-2xl sm:text-3xl text-white mt-1">Kocok Bola Salju ❄️</h2>
+          <p class="text-xs sm:text-sm text-amber-100/80 mt-1">
+            Ketuk bola salju sebanyak 3 kali untuk memunculkan Easter Egg Natal
+          </p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div id="snow-globe-wrapper" onclick="shakeSnowGlobe()" class="cursor-pointer select-none flex flex-col items-center">
+            <div class="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full globe-glass overflow-hidden border-2 border-white/40 flex items-end justify-center">
+              <canvas id="globe-snow-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+              <svg viewBox="0 0 200 180" class="w-48 h-44 mb-1 relative z-0">
+                <ellipse cx="100" cy="175" rx="95" ry="25" fill="#f1f5f9" />
+                <ellipse cx="100" cy="170" rx="85" ry="18" fill="#ffffff" />
+
+                <rect x="62" y="138" width="12" height="22" rx="2" fill="#7c4a21" />
+                <polygon points="68,62 34,112 102,112" fill="#15803d" />
+                <polygon points="68,85 28,142 108,142" fill="#166534" />
+                <circle cx="68" cy="58" r="7" fill="#facc15" />
+                <circle cx="52" cy="100" r="4" fill="#ef4444" />
+                <circle cx="80" cy="126" r="4.5" fill="#fbbf24" />
+                <circle cx="50" cy="130" r="3.5" fill="#60a5fa" />
+
+                <circle cx="117" cy="112" r="7" fill="#a16207" />
+                <circle cx="143" cy="112" r="7" fill="#a16207" />
+                <ellipse cx="130" cy="148" rx="18" ry="20" fill="#b45309" />
+                <circle cx="130" cy="123" r="15" fill="#b45309" />
+                <rect x="117" y="134" width="26" height="6" rx="3" fill="#dc2626" />
+                <rect x="133" y="136" width="6" height="14" rx="2" fill="#dc2626" />
+                <path d="M116 113 Q130 92 146 113 Z" fill="#dc2626" />
+                <rect x="115" y="111" width="30" height="5" rx="2.5" fill="#ffffff" />
+                <circle cx="146" cy="104" r="4" fill="#ffffff" />
+                <circle cx="125" cy="122" r="2" fill="#1f2937" />
+                <circle cx="135" cy="122" r="2" fill="#1f2937" />
+                <ellipse cx="130" cy="127" rx="5" ry="3.5" fill="#fde68a" />
+                <circle cx="130" cy="126" r="1.8" fill="#1f2937" />
+              </svg>
+
+              <div id="globe-message" class="absolute inset-0 bg-[#0b192c]/68 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center opacity-0 transition-opacity duration-500 z-20 pointer-events-none">
+                <p class="font-script text-3xl sm:text-4xl text-[var(--gold-light)] drop-shadow">Merry Christmas!</p>
+                <p class="text-xs text-white/95 mt-1">
+                  Semoga harimu tenang, hangat, dan penuh hal baik yang tak terduga! 🤍
+                </p>
+              </div>
+            </div>
+
+            <div class="w-40 h-9 -mt-3 rounded-b-2xl rounded-t-md bg-gradient-to-b from-[#6d381e] via-[#4a2210] to-[#2e1408] border-t-2 border-[var(--gold)] shadow-2xl flex items-center justify-center z-20">
+              <span class="text-[11px] font-semibold text-[var(--gold-light)] tracking-widest uppercase">
+                Ketuk: <span id="globe-tap-count">0</span>/3
+              </span>
+            </div>
+          </div>
+          <p id="globe-hint" class="text-xs text-amber-100/70 mt-3">
+            Ketuk bola kacanya untuk menggoyangkan salju ✨
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SECTION D: LENTERA HARAPAN (WISH LANTERN)
+           ========================================= -->
+      <section class="reveal">
+        <div class="text-center mb-5">
+          <p class="text-xs uppercase tracking-[0.2em] text-[var(--gold)] font-semibold">Interactive #2</p>
+          <h2 class="font-serif-title text-2xl sm:text-3xl text-white mt-1">Lentera Harapan 🏮</h2>
+          <p class="text-xs sm:text-sm text-amber-100/80 mt-1">
+            Tulis harapanmu untuk Natal & tahun depan, lalu terbangkan ke langit malam
+          </p>
+        </div>
+
+        <div id="lantern-sky" class="relative rounded-3xl overflow-hidden border border-[var(--gold)]/40 shadow-2xl p-6 min-h-[290px] flex flex-col justify-between" style="background: linear-gradient(180deg, #120d26 0%, #241942 58%, #3d1d34 100%);">
+          <div class="flex justify-between text-yellow-200/70 text-xs px-2 select-none">
+            <span>✦</span><span>·</span><span>✧</span><span>✦</span><span>·</span><span>✧</span>
+          </div>
+
+          <div id="lantern-status-area" class="text-center my-4 relative z-10">
+            <div class="inline-flex flex-col items-center">
+              <div class="w-14 h-16 rounded-t-2xl rounded-b-lg bg-gradient-to-t from-amber-500 via-orange-400 to-yellow-200 lantern-glow flex items-center justify-center border border-yellow-100/70 mb-3">
+                <span class="text-sm font-bold text-[#7c2d12]">✦</span>
+              </div>
+              <p id="lantern-feedback" class="text-xs sm:text-sm text-amber-100/90 max-w-xs">
+                Semoga setiap harapan baik yang kamu tulis ikut terwujud!
+              </p>
+            </div>
+          </div>
+
+          <div class="relative z-20 flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="wish-input"
+              type="text"
+              maxlength="80"
+              placeholder="Tulis harapanmu di sini..."
+              onkeydown="if(event.key==='Enter')sendWishLantern()"
+              class="flex-1 px-4 py-2.5 rounded-full bg-white/10 border border-amber-200/40 text-sm text-white placeholder-amber-100/50 focus:outline-none focus:border-[var(--gold)]"
+            />
+            <button
+              type="button"
+              onclick="sendWishLantern()"
+              class="px-5 py-2.5 rounded-full bg-gradient-to-r from-[var(--gold)] to-amber-500 text-[#3a0d14] text-xs sm:text-sm font-bold shadow hover:brightness-110 active:scale-95 transition whitespace-nowrap"
+            >
+              Terbangkan 🏮
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           SECTION E: CHRISTMAS LITTLE MISSIONS
+           ========================================= -->
+      <section class="reveal">
+        <div class="text-center mb-5">
+          <p class="font-script text-4xl sm:text-5xl text-[var(--gold-light)]">Christmas Little Missions</p>
+          <p class="text-xs sm:text-sm text-amber-100/80 mt-1">
+            Checklist kecil buat merayakan hari ini — centang semua kalau sudah ya!
+          </p>
+        </div>
+
+        <div class="space-y-3 max-w-md mx-auto" id="missions-list">
+          <label class="flex items-center gap-3.5 p-4 rounded-2xl bg-[#143326]/90 border border-[var(--gold)]/40 cursor-pointer hover:bg-[#1b4534] transition shadow-lg">
+            <input type="checkbox" onchange="checkMissions()" class="w-5 h-5 accent-amber-400 rounded cursor-pointer flex-shrink-0" />
+            <span class="text-xs sm:text-sm text-amber-50">Tersenyum dan nikmati suasana hangat hari ini.</span>
+          </label>
+
+          <label class="flex items-center gap-3.5 p-4 rounded-2xl bg-[#143326]/90 border border-[var(--gold)]/40 cursor-pointer hover:bg-[#1b4534] transition shadow-lg">
+            <input type="checkbox" onchange="checkMissions()" class="w-5 h-5 accent-amber-400 rounded cursor-pointer flex-shrink-0" />
+            <span class="text-xs sm:text-sm text-amber-50">Makan makanan enak atau minuman favoritmu hari ini.</span>
+          </label>
+
+          <label class="flex items-center gap-3.5 p-4 rounded-2xl bg-[#143326]/90 border border-[var(--gold)]/40 cursor-pointer hover:bg-[#1b4534] transition shadow-lg">
+            <input type="checkbox" onchange="checkMissions()" class="w-5 h-5 accent-amber-400 rounded cursor-pointer flex-shrink-0" />
+            <span class="text-xs sm:text-sm text-amber-50">Luangkan waktu buat istirahat yang cukup dan santai.</span>
+          </label>
+
+          <label class="flex items-center gap-3.5 p-4 rounded-2xl bg-[#143326]/90 border border-[var(--gold)]/40 cursor-pointer hover:bg-[#1b4534] transition shadow-lg">
+            <input type="checkbox" onchange="checkMissions()" class="w-5 h-5 accent-amber-400 rounded cursor-pointer flex-shrink-0" />
+            <span class="text-xs sm:text-sm text-amber-50">Berdoa & bersyukur atas hal-hal baik tahun ini.</span>
+          </label>
+        </div>
+
+        <p id="mission-complete-msg" class="text-center text-sm font-semibold text-amber-300 mt-4 hidden">
+          🎉 Yeay! Semua misi Natal selesai! Semoga harimu menyenangkan!
+        </p>
+      </section>
+
+      <!-- =========================================
+           SECTION F: SURAT PENUTUP VINTAGE (LETTER)
+           ========================================= -->
+      <section class="reveal">
+        <div class="vintage-card p-6 sm:p-10 text-left relative">
+          <div class="text-center mb-5">
+            <p class="font-script text-4xl sm:text-5xl text-[#6e1522]">A Warm Note for You</p>
+            <div class="w-20 h-0.5 bg-[var(--gold)] mx-auto mt-2"></div>
+          </div>
+
+          <!-- [EDIT SURAT PENUTUP DI SINI] -->
+          <div class="space-y-3.5 text-sm sm:text-base text-[#4a2628] leading-relaxed font-serif-title">
+            <p>
+              Walaupun kita baru saling kenal beberapa hari ini, aku tetap ingin mengucapkan terima kasih
+              karena sudah jadi teman ngobrol yang asik dan ramah.
+            </p>
+            <p>
+              Di momen Natal kali ini, aku berharap kamu selalu dikelilingi oleh kedamaian, kesehatan,
+              dan hal-hal kecil yang bisa bikin kamu tersenyum setiap hari. Kalau akhir-akhir ini lagi
+              capek atau banyak pikiran, jangan lupa istirahat ya.
+            </p>
+            <p>
+              Semoga tahun yang akan datang membawa lebih banyak cerita seru, rezeki yang lancar,
+              dan banyak hal baik buat kamu dan keluarga.
+            </p>
+            <p class="italic text-[#6e1522] font-semibold pt-2">
+              Merry Christmas! Senang bisa kenal kamu ✨
+            </p>
+          </div>
+
+          <div class="mt-8 pt-4 border-t border-amber-900/20 flex items-center justify-between">
+            <span class="text-xs text-[#6e3a3f]">Merry Christmas & Happy New Year</span>
+            <!-- [EDIT NAMA PENGIRIM DI SINI] -->
+            <span class="font-script text-3xl text-[#6e1522]">— Dari Aku</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="text-center text-xs text-amber-100/55 pt-2">
+        Merry Christmas • Specially made for you 🎄
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ========================================================
+       JAVASCRIPT: ASCII TREE 4-TAHAP, SNOW, AUDIO, GLOBE, LANTERN
+       ======================================================== -->
+  <script>
+    /* -------------------------------------------
+       1. KONTROL MUSIK (<audio id="bgMusic">)
+       ------------------------------------------- */
+    let isMusicPlaying = false;
+
+    function setMusicNote(msg) {
+      const note = document.getElementById('music-status-note');
+      if (!note) return;
+      if (msg) {
+        note.textContent = msg;
+        note.classList.remove('hidden');
+      } else {
+        note.textContent = '';
+        note.classList.add('hidden');
+      }
+    }
+
+    function updateMusicUI() {
+      const introBtn = document.getElementById('intro-music-btn');
+      const disc = document.getElementById('vinyl-disc');
+      const icon = document.getElementById('music-icon');
+      const label = document.getElementById('music-label');
+
+      if (introBtn) introBtn.textContent = isMusicPlaying ? 'MUSIC: ON' : 'MUSIC: OFF';
+      if (disc) {
+        if (isMusicPlaying) disc.classList.remove('vinyl-paused');
+        else disc.classList.add('vinyl-paused');
+      }
+      if (icon) icon.textContent = isMusicPlaying ? '⏸' : '▶';
+      if (label) label.textContent = isMusicPlaying ? 'Jeda Musik' : 'Putar Musik';
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById('bgMusic');
+      if (!audio) return;
+
+      if (!audio.paused) {
+        audio.pause();
+        isMusicPlaying = false;
+        updateMusicUI();
+        return;
+      }
+
+      audio.play().then(() => {
+        isMusicPlaying = true;
+        setMusicNote('');
+        updateMusicUI();
+      }).catch(() => {
+        isMusicPlaying = false;
+        updateMusicUI();
+        setMusicNote('Audio belum dapat diputar (cek file jinglenatal.m4a atau ketuk tombol musik).');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const audio = document.getElementById('bgMusic');
+      if (audio) {
+        audio.addEventListener('pause', () => {
+          isMusicPlaying = false;
+          updateMusicUI();
+        });
+        audio.addEventListener('play', () => {
+          isMusicPlaying = true;
+          setMusicNote('');
+          updateMusicUI();
+        });
+        audio.addEventListener('error', () => {
+          isMusicPlaying = false;
+          updateMusicUI();
+          setMusicNote('File jinglenatal.m4a tidak ditemukan di folder yang sama.');
+        });
+      }
+    });
+
+    /* -------------------------------------------
+       2. PEMBUKA POHON NATAL ASCII (HTML5 CANVAS 4 TAHAP)
+       ------------------------------------------- */
+    function initCanvasAsciiTree() {
+      const canvas = document.getElementById('ascii-tree-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const ctaWrap = document.getElementById('intro-cta-wrap');
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let W = 0, H = 0;
+      const startTime = performance.now();
+      let snowParticles = [];
+      let treeData = null;
+
+      const asciiPool = ['#', '%', '*', '@', '+', '=', '-', ':', '.', 'o', '~', '^', '!'];
+
+      function hash(n) {
+        const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+
+      function buildScene() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const minDim = Math.min(W, H);
+        const fontSize = Math.max(7.5, Math.min(12.5, minDim * 0.0155));
+        const charW = fontSize * 0.62;
+        const lineH = fontSize * 1.02;
+
+        const treeRows = Math.floor(Math.min(H * 0.56, 430) / lineH);
+        const maxHalfCols = Math.floor((Math.min(W * 0.78, 520) / 2) / charW);
+        const centerX = W / 2;
+        const baseY = H * 0.74;
+        const topY = baseY - treeRows * lineH;
+
+        const trunkCells = [];
+        const leafCells = [];
+        const lightCells = [];
+        const garlandCells = [];
+        const giftCells = [];
+
+        const trunkRows = 4;
+        const trunkHalf = 2;
+        for (let r = 0; r < trunkRows; r++) {
+          for (let c = -trunkHalf; c <= trunkHalf; c++) {
+            const x = centerX + c * charW;
+            const y = baseY - (trunkRows - 1 - r) * lineH + lineH * 0.7;
+            const ch = (c === -trunkHalf || c === trunkHalf) ? '|' : (hash(r * 13 + c) > 0.5 ? '#' : 'H');
+            trunkCells.push({
+              x, y, ch,
+              color: Math.abs(c) === 0 ? '#f5b041' : '#c87528',
+              glow: '#e67e22',
+              delay: (trunkRows - r) * 0.25 + Math.abs(c) * 0.08
+            });
+          }
+        }
+
+        const garlandLevels = [0.24, 0.43, 0.62, 0.80];
+
+        for (let r = 0; r < treeRows; r++) {
+          const t = r / Math.max(1, treeRows - 1);
+          const tierWave = Math.sin(t * Math.PI * 11) * 0.065;
+          const jag = (hash(r * 19.3) - 0.5) * 0.08;
+          const rawHalf = Math.pow(t, 0.94) * maxHalfCols * (1 + tierWave + jag);
+          const halfCols = Math.max(0, Math.round(rawHalf));
+
+          const y = topY + r * lineH;
+          const growthOrder = 1 - t;
+
+          for (let c = -halfCols; c <= halfCols; c++) {
+            const hVal = hash(r * 97.1 + c * 31.7);
+            if (Math.abs(c) === halfCols && hVal < 0.22 && r > 3) continue;
+
+            const x = centerX + c * charW;
+            const normX = halfCols > 0 ? c / halfCols : 0;
+            const ch = asciiPool[Math.floor(hVal * asciiPool.length)];
+
+            const brightness = (1 - t) * 0.35 + (1 - Math.abs(normX)) * 0.25 + hVal * 0.4;
+            let leafColor = '#0f5c35';
+            if (brightness > 0.72) leafColor = '#5ef2a5';
+            else if (brightness > 0.52) leafColor = '#2ecc71';
+            else if (brightness > 0.34) leafColor = '#1e9e57';
+
+            leafCells.push({
+              x, y, ch,
+              color: leafColor,
+              growthOrder,
+              jitter: hVal * 0.14
+            });
+
+            const lightRoll = hash(r * 211.3 + c * 57.9);
+            if (r > 2 && Math.abs(c) < halfCols && lightRoll > 0.955) {
+              const palette = [
+                { color: '#ff3b5c', glow: '#ff1744', ch: '@' },
+                { color: '#ffd700', glow: '#ffab00', ch: 'o' },
+                { color: '#67e8f9', glow: '#06b6d4', ch: '*' },
+                { color: '#ffffff', glow: '#e0f2fe', ch: '+' }
+              ];
+              const pick = palette[Math.floor(hash(r * 41 + c * 73) * palette.length)];
+              lightCells.push({
+                x, y,
+                ch: pick.ch,
+                color: pick.color,
+                glow: pick.glow,
+                phase: hash(r * 17 + c * 29) * Math.PI * 2,
+                speed: 2.2 + hash(r * 9 + c * 11) * 3.0,
+                delay: hash(r * 5 + c * 19) * 1.4
+              });
+            }
+          }
+
+          for (let g = 0; g < garlandLevels.length; g++) {
+            const targetR = Math.round(garlandLevels[g] * (treeRows - 1));
+            if (r === targetR) {
+              const span = Math.max(2, halfCols - 1);
+              for (let c = -span; c <= span; c++) {
+                const u = c / span;
+                const sag = (1 - u * u) * lineH * 1.45;
+                const x = centerX + c * charW;
+                const yCurve = y + sag;
+                const isRed = (g % 2 === 0);
+                garlandCells.push({
+                  x, y: yCurve,
+                  ch: (Math.abs(c) % 2 === 0) ? '*' : '~',
+                  color: isRed ? '#ff4d6d' : '#ffd76a',
+                  glow: isRed ? '#ff1744' : '#f59e0b',
+                  phase: u * 4 + g,
+                  delay: g * 0.35 + (u + 1) * 0.35
+                });
+              }
+            }
+          }
+        }
+
+        const giftDefs = [
+          { offsetCols: -16, w: 6, h: 4, body: '#3b82f6', ribbon: '#e0f2fe', glow: '#60a5fa' },
+          { offsetCols: -9,  w: 5, h: 3, body: '#ec4899', ribbon: '#fce7f3', glow: '#f472b6' },
+          { offsetCols: -2,  w: 6, h: 4, body: '#a855f7', ribbon: '#f3e8ff', glow: '#c084fc' },
+          { offsetCols: 6,   w: 6, h: 3, body: '#ef4444', ribbon: '#fef08a', glow: '#f87171' },
+          { offsetCols: 14,  w: 6, h: 4, body: '#eab308', ribbon: '#4ade80', glow: '#facc15' }
+        ];
+
+        giftDefs.forEach((gd, idx) => {
+          const scaleX = Math.max(0.62, Math.min(1, maxHalfCols / 24));
+          const startCol = Math.round(gd.offsetCols * scaleX);
+          const gw = Math.max(4, Math.round(gd.w * scaleX));
+          const gh = gd.h;
+          const giftBaseY = baseY + lineH * 1.45;
+
+          for (let gr = 0; gr < gh; gr++) {
+            for (let gc = 0; gc < gw; gc++) {
+              const isMidCol = gc === Math.floor(gw / 2);
+              const isTopRow = gr === 0;
+              const isMidRow = gr === Math.floor(gh / 2);
+              const isRibbon = isMidCol || isMidRow;
+              const x = centerX + (startCol + gc - Math.floor(gw / 2)) * charW;
+              const y = giftBaseY - (gh - 1 - gr) * lineH;
+
+              let ch = '#';
+              if (isTopRow) ch = isMidCol ? '^' : '=';
+              else if (isRibbon) ch = isMidCol ? '|' : '-';
+              else ch = (gr + gc) % 2 === 0 ? '#' : '%';
+
+              giftCells.push({
+                x, y, ch,
+                color: isRibbon ? gd.ribbon : gd.body,
+                glow: gd.glow,
+                delay: idx * 0.28 + (gr * 0.04)
+              });
+            }
+          }
+        });
+
+        snowParticles = Array.from({ length: Math.min(75, Math.floor(W / 18)) }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.7 + 0.5,
+          vy: Math.random() * 0.45 + 0.15,
+          vx: (Math.random() - 0.5) * 0.28,
+          alpha: Math.random() * 0.55 + 0.2,
+          twinklePhase: Math.random() * Math.PI * 2
+        }));
+
+        treeData = {
+          fontSize, centerX, topY, baseY, lineH, charW, maxHalfCols,
+          trunkCells, leafCells, lightCells, garlandCells, giftCells
+        };
+      }
+
+      function render(now) {
+        const elapsedSec = (now - startTime) / 1000;
+        const {
+          fontSize, centerX, topY, baseY, lineH, maxHalfCols, charW,
+          trunkCells, leafCells, lightCells, garlandCells, giftCells
+        } = treeData;
+
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < snowParticles.length; i++) {
+          const p = snowParticles[i];
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y > H + 4) { p.y = -4; p.x = Math.random() * W; }
+          if (p.x > W + 4) p.x = -4;
+          if (p.x < -4) p.x = W + 4;
+
+          const a = p.alpha * (0.65 + 0.35 * Math.sin(elapsedSec * 2 + p.twinklePhase));
+          ctx.fillStyle = `rgba(235, 248, 255, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.font = `600 ${fontSize}px "JetBrains Mono", "Courier New", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const totalAnimSec = 9.0;
+        const progress = Math.min(1, elapsedSec / totalAnimSec);
+        const lineMaxW = Math.min(W * 0.84, maxHalfCols * charW * 2.15 + 48);
+        const lineY = baseY + lineH * 2.6;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(centerX - lineMaxW / 2, lineY);
+        ctx.lineTo(centerX + lineMaxW / 2, lineY);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(centerX - lineMaxW / 2, lineY);
+        ctx.lineTo(centerX - lineMaxW / 2 + lineMaxW * progress, lineY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        for (let i = 0; i < trunkCells.length; i++) {
+          const cell = trunkCells[i];
+          const alpha = Math.max(0, Math.min(1, (elapsedSec - cell.delay) / 0.45));
+          if (alpha <= 0) continue;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = cell.color;
+          ctx.shadowColor = cell.glow;
+          ctx.shadowBlur = 9;
+          ctx.fillText(cell.ch, cell.x, cell.y);
+        }
+        ctx.restore();
+
+        const leafPhase = (elapsedSec - 1.5) / 3.0;
+        if (leafPhase > 0) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(46, 204, 113, 0.42)';
+          ctx.shadowBlur = 6;
+          for (let i = 0; i < leafCells.length; i++) {
+            const cell = leafCells[i];
+            const appear = (leafPhase - cell.growthOrder * 0.86 - cell.jitter) * 4.5;
+            if (appear <= 0) continue;
+            ctx.globalAlpha = Math.min(1, appear);
+            ctx.fillStyle = cell.color;
+            ctx.fillText(cell.ch, cell.x, cell.y);
+          }
+          ctx.restore();
+        }
+
+        const lightTime = elapsedSec - 4.5;
+        if (lightTime > 0) {
+          ctx.save();
+          for (let i = 0; i < garlandCells.length; i++) {
+            const cell = garlandCells[i];
+            const alpha = Math.max(0, Math.min(1, (lightTime - cell.delay) / 0.45));
+            if (alpha <= 0) continue;
+            const twinkle = 0.65 + 0.35 * Math.sin(elapsedSec * 4.2 + cell.phase);
+            ctx.globalAlpha = alpha * twinkle;
+            ctx.fillStyle = cell.color;
+            ctx.shadowColor = cell.glow;
+            ctx.shadowBlur = 10;
+            ctx.fillText(cell.ch, cell.x, cell.y);
+          }
+          ctx.restore();
+
+          ctx.save();
+          for (let i = 0; i < lightCells.length; i++) {
+            const cell = lightCells[i];
+            const alpha = Math.max(0, Math.min(1, (lightTime - cell.delay) / 0.35));
+            if (alpha <= 0) continue;
+            const twinkle = 0.45 + 0.55 * Math.sin(elapsedSec * cell.speed + cell.phase);
+            ctx.globalAlpha = alpha * twinkle;
+            ctx.fillStyle = cell.color;
+            ctx.shadowColor = cell.glow;
+            ctx.shadowBlur = 13;
+            ctx.fillText(cell.ch, cell.x, cell.y);
+          }
+          ctx.restore();
+
+          const starAlpha = Math.max(0, Math.min(1, (lightTime - 0.6) / 0.6));
+          if (starAlpha > 0) {
+            ctx.save();
+            const pulse = 0.85 + 0.15 * Math.sin(elapsedSec * 4);
+            ctx.globalAlpha = starAlpha;
+            ctx.font = `700 ${fontSize * 2.15}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = '#ffe57f';
+            ctx.shadowColor = '#ffd700';
+            ctx.shadowBlur = 22 * pulse;
+            ctx.fillText('★', centerX, topY - lineH * 0.9);
+            ctx.restore();
+          }
+        }
+
+        const giftTime = elapsedSec - 7.0;
+        if (giftTime > 0) {
+          ctx.save();
+          for (let i = 0; i < giftCells.length; i++) {
+            const cell = giftCells[i];
+            const alpha = Math.max(0, Math.min(1, (giftTime - cell.delay) / 0.38));
+            if (alpha <= 0) continue;
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = cell.color;
+            ctx.shadowColor = cell.glow;
+            ctx.shadowBlur = 9;
+            ctx.fillText(cell.ch, cell.x, cell.y);
+          }
+          ctx.restore();
+        }
+
+        if (elapsedSec >= 9.0 && !ctaWrap.classList.contains('visible')) {
+          ctaWrap.classList.add('visible');
+        }
+
+        const loader = document.getElementById('loading-screen');
+        if (!loader.classList.contains('fade-out')) {
+          requestAnimationFrame(render);
+        }
+      }
+
+      buildScene();
+      window.addEventListener('resize', buildScene);
+      requestAnimationFrame(render);
+    }
+
+    function openMainPage() {
+      const loader = document.getElementById('loading-screen');
+      const main = document.getElementById('main-content');
+      loader.classList.add('fade-out');
+      main.classList.add('active');
+
+      setTimeout(() => {
+        initSnowCanvas('main-snow-canvas', 45, 1.3);
+        initSnowCanvas('globe-snow-canvas', 28, 0.9, true);
+        observeScrollReveal();
+      }, 200);
+
+      if (!isMusicPlaying) {
+        toggleMusic();
+      }
+    }
+
+    /* -------------------------------------------
+       3. EFEK SALJU (CANVAS API)
+       ------------------------------------------- */
+    let globeSnowBoost = 1;
+
+    function initSnowCanvas(canvasId, count, speedMult, isGlobe = false) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width = canvas.offsetWidth || window.innerWidth;
+        canvas.height = canvas.offsetHeight || window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.8,
+        d: Math.random() * speedMult + 0.35,
+        drift: Math.random() * 0.7 - 0.35
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.beginPath();
+        const boost = isGlobe ? globeSnowBoost : 1;
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+          f.y += f.d * boost;
+          f.x += f.drift * boost;
+
+          if (f.y > canvas.height) {
+            f.y = -5;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width) f.x = 0;
+          if (f.x < 0) f.x = canvas.width;
+        }
+        ctx.fill();
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* -------------------------------------------
+       4. BOLA SALJU INTERAKTIF
+       ------------------------------------------- */
+    let globeTaps = 0;
+    function shakeSnowGlobe() {
+      const wrapper = document.getElementById('snow-globe-wrapper');
+      const countEl = document.getElementById('globe-tap-count');
+      const msgEl = document.getElementById('globe-message');
+
+      wrapper.classList.remove('globe-shake');
+      void wrapper.offsetWidth;
+      wrapper.classList.add('globe-shake');
+
+      globeSnowBoost = 3.2;
+      setTimeout(() => globeSnowBoost = 1, 1400);
+
+      if (globeTaps < 3) {
+        globeTaps++;
+        countEl.textContent = globeTaps;
+      }
+      if (globeTaps >= 3) {
+        msgEl.classList.remove('opacity-0');
+        document.getElementById('globe-hint').textContent = "Pesan Natal muncul! ❄️✨";
+      }
+    }
+
+    /* -------------------------------------------
+       5. LENTERA HARAPAN (KETIK & TERBANGKAN)
+       ------------------------------------------- */
+    function sendWishLantern() {
+      const input = document.getElementById('wish-input');
+      const sky = document.getElementById('lantern-sky');
+      const feedback = document.getElementById('lantern-feedback');
+      const text = input.value.trim();
+
+      if (!text) {
+        feedback.textContent = "Tulis harapanmu dulu ya sebelum diterbangkan ✨";
+        return;
+      }
+
+      const flyer = document.createElement('div');
+      flyer.className = 'flying-lantern flex flex-col items-center';
+
+      const lanternBody = document.createElement('div');
+      lanternBody.className = 'w-11 h-14 rounded-t-2xl rounded-b-lg bg-gradient-to-t from-amber-500 via-orange-400 to-yellow-200 lantern-glow flex items-center justify-center border border-yellow-100/80';
+      lanternBody.innerHTML = '<span class="text-xs font-bold text-[#7c2d12]">✦</span>';
+
+      const badge = document.createElement('span');
+      badge.className = 'mt-1 px-2.5 py-0.5 rounded-full bg-black/45 text-[10px] text-amber-100 max-w-[160px] truncate';
+      badge.textContent = text;
+
+      flyer.appendChild(lanternBody);
+      flyer.appendChild(badge);
+      sky.appendChild(flyer);
+
+      requestAnimationFrame(() => {
+        const driftX = (Math.random() - 0.5) * 120;
+        flyer.style.transform = `translate(calc(-50% + ${driftX}px), -290px) scale(0.65)`;
+        flyer.style.opacity = '0';
+      });
+
+      feedback.textContent = `Harapanmu "${text}" sudah diterbangkan ke langit malam! 🏮✨`;
+      input.value = '';
+      setTimeout(() => flyer.remove(), 3500);
+    }
+
+    /* -------------------------------------------
+       6. MISI KECIL & EFEK KONFETI
+       ------------------------------------------- */
+    function checkMissions() {
+      const checks = document.querySelectorAll('#missions-list input[type="checkbox"]');
+      const allDone = Array.from(checks).every(c => c.checked);
+      const msg = document.getElementById('mission-complete-msg');
+      if (allDone) {
+        msg.classList.remove('hidden');
+        fireConfetti();
+      } else {
+        msg.classList.add('hidden');
+      }
+    }
+
+    function fireConfetti() {
+      const colors = ['#facc15', '#fb7185', '#4ade80', '#60a5fa', '#ffffff'];
+      for (let i = 0; i < 55; i++) {
+        const piece = document.createElement('div');
+        piece.style.position = 'fixed';
+        piece.style.zIndex = '999';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.top = '-12px';
+        piece.style.width = '8px';
+        piece.style.height = '12px';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.borderRadius = '2px';
+        piece.style.pointerEvents = 'none';
+        document.body.appendChild(piece);
+
+        const fallDuration = Math.random() * 1800 + 1800;
+        const drift = (Math.random() - 0.5) * 160;
+        piece.animate([
+          { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${drift}px, 105vh) rotate(${Math.random() * 720}deg)`, opacity: 0.1 }
+        ], {
+          duration: fallDuration,
+          easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+        }).onfinish = () => piece.remove();
+      }
+    }
+
+    /* -------------------------------------------
+       7. SCROLL REVEAL
+       ------------------------------------------- */
+    function observeScrollReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.15 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    window.addEventListener('load', () => {
+      initCanvasAsciiTree();
+    });
+  </script>
+</body>
+</html>
